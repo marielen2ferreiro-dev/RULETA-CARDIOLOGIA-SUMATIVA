@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cardiología Sumativa | Ruleta Diagnóstica Pediátrica</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome para iconos médicos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              lilac: '#8B5CF6',
+              lilacLight: '#EDE9FE',
+              lilacDark: '#6D28D9',
+              blue: '#2563EB',
+              blueLight: '#DBEAFE',
+              blueDark: '#1E40AF',
+              green: '#10B981',
+              greenLight: '#D1FAE5',
+              greenDark: '#047857',
+              coral: '#F43F5E',
+              coralLight: '#FFE4E6',
+              coralDark: '#BE123C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #F8FAFC 0%, #EDE9FE 45%, #DBEAFE 100%);
+      min-height: 100vh;
+    }
+
+    /* Sombra suave elevada */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 20px 40px -15px rgba(37, 99, 235, 0.12), 0 8px 20px -8px rgba(139, 92, 246, 0.1);
+    }
+
+    /* Animación de pulso para el botón girar */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    .btn-spin-pulse:not(:disabled) {
+      animation: pulse-ring 2.2s infinite;
+    }
+
+    /* Animación de entrada de tarjetas */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+
+    /* Estilos personalizados para scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between selection:bg-brand-lilac selection:text-white">
+
+  <!-- BARRA SUPERIOR / HEADER -->
+  <header class="w-full bg-white/90 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidad del Recurso -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-lilac via-brand-blue to-brand-green flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-heart-pulse text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-slate-900">
+              Cardiología Sumativa
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-lilacLight text-brand-lilacDark">
+              R1 · R2 Cardiología
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">
+            Ruleta Diagnóstica · Manejo de Cardiopatías Congénitas en Pediatría
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicadores de Estado (Temporizador, Progreso, Sonido) -->
+      <div id="hudControls" class="hidden flex items-center gap-2 sm:gap-4">
+        <!-- Cronómetro 20 min -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-brand-blueDark font-semibold text-sm" title="Tiempo restante de la sesión (20 min)">
+          <i class="fa-regular fa-clock text-brand-blue"></i>
+          <span id="timerDisplay" class="tabular-nums font-bold">20:00</span>
+        </div>
+
+        <!-- Progreso de Casos -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-brand-greenDark font-semibold text-sm">
+          <i class="fa-solid fa-list-check text-brand-green"></i>
+          <span><span id="completedCount">0</span>/7</span>
+        </div>
+
+        <!-- Puntaje -->
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-brand-lilacDark font-semibold text-sm">
+          <i class="fa-solid fa-award text-brand-lilac"></i>
+          <span><span id="scoreDisplay">0</span> pts</span>
+        </div>
+
+        <!-- Botón Silenciar / Activar Audio -->
+        <button id="toggleSoundBtn" onclick="toggleAudio()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition" title="Activar o silenciar efectos de sonido">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==========================================
+         PANTALLA 1: BIENVENIDA E INSTRUCCIONES
+         ========================================== -->
+    <section id="welcomeScreen" class="max-w-4xl mx-auto animate-fade-up">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <!-- Decoración geométrica de fondo -->
+        <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-lilac/10 pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-brand-green/10 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <!-- Etiquetas superiores -->
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-coralLight text-brand-coralDark">
+              <i class="fa-solid fa-stethoscope mr-1"></i> Simulación Clínica Interactiva
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-blueLight text-brand-blueDark">
+              <i class="fa-solid fa-user-doctor mr-1"></i> Residentes de 1.º y 2.º Año
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-greenLight text-brand-greenDark">
+              <i class="fa-solid fa-stopwatch mr-1"></i> 20 Minutos · 7 Casos
+            </span>
+          </div>
+
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 leading-tight mb-4">
+            Entrenamiento en Toma de Decisiones: <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-lilac via-brand-blue to-brand-coral">Cardiopatías Congénitas en los Niños</span>
+          </h2>
+
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-6">
+            Bienvenido/a a <strong>Cardiología Sumativa</strong>. Esta actividad está diseñada para reforzar tus conocimientos clínicos y prepararte ante escenarios reales de guardia, sala de internación y consultorio cardiológico pediátrico.
+          </p>
+
+          <!-- Tarjetas de Mecánica -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-100">
+              <div class="w-10 h-10 rounded-xl bg-brand-lilac text-white flex items-center justify-center mb-3 shadow-sm">
+                <i class="fa-solid fa-dharmachakra text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">1. Girá la Ruleta</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Cada uno de los <strong>7 gajos</strong> representa un escenario crítico diferente del manejo de cardiopatías congénitas.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-100">
+              <div class="w-10 h-10 rounded-xl bg-brand-blue text-white flex items-center justify-center mb-3 shadow-sm">
+                <i class="fa-solid fa-notes-medical text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">2. Resolvé el Caso</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Analizá los signos clínicos, oximetría, ECG o ecocardiograma y elegí la conducta terapéutica prioritaria.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-100">
+              <div class="w-10 h-10 rounded-xl bg-brand-green text-white flex items-center justify-center mb-3 shadow-sm">
+                <i class="fa-solid fa-book-medical text-lg"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">3. Retroalimentación</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Obtené la justificación fisiopatológica inmediata y la referencia bibliográfica exacta tras cada decisión.
+              </p>
+            </div>
+          </div>
+
+          <!-- Listado de los 7 Ejes Temáticos -->
+          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 mb-8">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              <i class="fa-solid fa-layer-group mr-1.5 text-brand-lilac"></i> Ejes Clínicos Incluidos en los 7 Segmentos
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm font-medium text-slate-700">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-brand-lilac"></span> 1. Tamizaje Neonatal y Cardiopatías Críticas</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-brand-coral"></span> 2. Urgencia Ductodependiente Sistémica</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-brand-blue"></span> 3. Crisis Hipoxémica en Cardiopatía Cianógena</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-brand-green"></span> 4. Cortocircuitos I-D e Insuficiencia Cardíaca</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> 5. Fisiología de Transposición de Grandes Arterias</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> 6. Correlación ECG en Cardiopatías Congénitas</div>
+              <div class="flex items-center gap-2 sm:col-span-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 7. Obstrucción al Tracto de Salida Izquierdo (Estenosis Aórtica)</div>
+            </div>
+          </div>
+
+          <!-- Botón de Inicio y Autoría -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-600">
+              <div class="w-8 h-8 rounded-full bg-brand-coralLight text-brand-coralDark flex items-center justify-center font-bold">
+                <i class="fa-solid fa-user-tie"></i>
+              </div>
+              <div>
+                <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Autoría Académica</span>
+                <span class="font-bold text-slate-800">Cardióloga en Jefa</span>
+              </div>
+            </div>
+
+            <button onclick="startActivity()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-lilac via-brand-blue to-brand-green hover:opacity-95 text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-blue-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-3 cursor-pointer">
+              <span>Comenzar Evaluación Sumativa</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 2: ÁREA DE JUEGO (RULETA + CASO)
+         ========================================== -->
+    <section id="gameScreen" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMNA IZQUIERDA: RULETA DIAGNÓSTICA (5 cols en lg) -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-lilacDark bg-brand-lilacLight px-3 py-1 rounded-full">
+              Ruleta Clínica
+            </span>
+            <span id="remainingLabel" class="text-xs font-semibold text-slate-500">
+              7 escenarios disponibles
+            </span>
+          </div>
+
+          <!-- Contenedor Responsivo del Canvas de la Ruleta -->
+          <div class="relative w-full max-w-[340px] sm:max-w-[370px] aspect-square my-2 flex items-center justify-center">
+            <!-- Puntero Superior Fijo -->
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+              <svg width="38" height="44" viewBox="0 0 38 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 44L3.41154 17C-1.13718 9.12132 4.54849 0 13.6455 0H24.3545C33.4515 0 39.1372 9.12132 34.5885 17L19 44Z" fill="#F43F5E"/>
+                <circle cx="19" cy="14" r="5.5" fill="white"/>
+              </svg>
+            </div>
+
+            <!-- Canvas de la Ruleta -->
+            <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+
+            <!-- Botón Central Girar -->
+            <button id="spinBtn" onclick="spinWheel()" class="btn-spin-pulse absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-brand-coral to-rose-600 hover:from-rose-500 hover:to-rose-700 disabled:from-slate-400 disabled:to-slate-500 text-white font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-xl border-4 border-white flex flex-col items-center justify-center transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed">
+              <i class="fa-solid fa-rotate text-lg sm:text-xl mb-0.5"></i>
+              <span>GIRAR</span>
+            </button>
+          </div>
+
+          <!-- Mensaje guía debajo de la ruleta -->
+          <p id="wheelStatusText" class="text-center text-xs sm:text-sm font-medium text-slate-600 mt-3 px-2">
+            Presioná <strong>GIRAR</strong> para seleccionar aleatoriamente el próximo caso clínico.
+          </p>
+
+          <!-- Indicador visual de los 7 segmentos (Estado de resolución) -->
+          <div class="w-full mt-5 pt-4 border-t border-slate-100">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 text-center">
+              Estado de los 7 Segmentos
+            </span>
+            <div id="segmentsTracker" class="grid grid-cols-7 gap-1.5">
+              <!-- Se genera dinámicamente por JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: PANEL DE CASO CLÍNICO Y RETROALIMENTACIÓN (7 cols en lg) -->
+        <div class="lg:col-span-7">
+
+          <!-- Estado de Espera antes de girar -->
+          <div id="waitingCard" class="glass-card rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[420px]">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-brand-lilacLight via-brand-blueLight to-brand-greenLight text-brand-blue flex items-center justify-center mb-5 shadow-inner">
+              <i class="fa-solid fa-heart-circle-check text-4xl text-brand-lilac"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-900 mb-2">
+              Listo para el siguiente desafío clínico
+            </h3>
+            <p class="text-slate-500 text-sm sm:text-base max-w-md mb-6 leading-relaxed">
+              Hacé clic en el botón central <strong>GIRAR</strong> de la ruleta para desplegar un caso real de cardiología pediátrica.
+            </p>
+            <button onclick="spinWheel()" id="secondarySpinBtn" class="px-6 py-3 rounded-2xl bg-brand-blue hover:bg-brand-blueDark text-white font-semibold text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-play"></i>
+              <span>Girar Ruleta Ahora</span>
+            </button>
+          </div>
+
+          <!-- Tarjeta del Caso Clínico Activo -->
+          <div id="caseCard" class="hidden glass-card rounded-3xl p-5 sm:p-8 animate-fade-up">
+            <!-- Cabecera del Segmento -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span id="caseBadgeNumber" class="w-8 h-8 rounded-xl text-white font-bold text-sm flex items-center justify-center shadow-sm">
+                  1
+                </span>
+                <div>
+                  <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Categoría Seleccionada
+                  </span>
+                  <h3 id="caseCategoryTitle" class="font-display font-bold text-base sm:text-lg text-slate-900">
+                    Tamizaje Neonatal
+                  </h3>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                Caso <span id="caseStepNumber">1</span> de 7
+              </span>
+            </div>
+
+            <!-- Enunciado del Caso Clínico -->
+            <div class="bg-gradient-to-br from-slate-50 to-blue-50/50 rounded-2xl p-4 sm:p-5 border border-blue-100/80 mb-6">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-blue mb-2">
+                <i class="fa-solid fa-file-medical"></i>
+                <span>Presentación Clínica</span>
+              </div>
+              <p id="caseQuestionText" class="text-slate-800 text-sm sm:text-base leading-relaxed font-medium">
+                <!-- Texto del caso -->
+              </p>
+            </div>
+
+            <!-- Opciones de Respuesta -->
+            <div class="space-y-3 mb-6" id="optionsContainer">
+              <!-- Botones A, B, C, D generados por JS -->
+            </div>
+
+            <!-- Panel de Retroalimentación Detallada (Oculto hasta responder) -->
+            <div id="feedbackPanel" class="hidden rounded-2xl p-5 border-2 animate-fade-up">
+              <div class="flex items-start gap-3 mb-3">
+                <div id="feedbackIconBox" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white text-lg shadow-sm">
+                  <i id="feedbackIcon" class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                  <h4 id="feedbackHeading" class="font-display font-extrabold text-base sm:text-lg">
+                    ¡Conducta Clínica Correcta!
+                  </h4>
+                  <p id="feedbackSubheading" class="text-xs font-semibold opacity-80">
+                    +100 puntos sumados a tu evaluación
+                  </p>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-700 bg-white/80 rounded-xl p-4 border border-slate-200/60">
+                <p id="feedbackCorrectRationale"></p>
+                <p id="feedbackDistractorsRationale" class="text-slate-600 pt-2 border-t border-slate-100"></p>
+                <div class="pt-2 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500 italic">
+                  <i class="fa-solid fa-book-open text-brand-lilac mt-0.5"></i>
+                  <span id="feedbackReference"></span>
+                </div>
+              </div>
+
+              <!-- Botón Continuar -->
+              <div class="mt-5 flex justify-end">
+                <button id="nextActionBtn" onclick="prepareNextTurn()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-lilac to-brand-blue hover:opacity-95 text-white font-display font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                  <span id="nextActionBtnText">Volver a la Ruleta</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 3: REPORTE FINAL Y DESEMPEÑO
+         ========================================== -->
+    <section id="summaryScreen" class="hidden max-w-4xl mx-auto animate-fade-up">
+      <div class="glass-card rounded-3xl p-6 sm:p-10">
+        <div class="text-center mb-8">
+          <div id="finalBadgeIcon" class="w-20 h-20 rounded-3xl mx-auto bg-gradient-to-br from-brand-lilac via-brand-blue to-brand-green text-white flex items-center justify-center text-3xl shadow-lg mb-4">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-lilacLight text-brand-lilacDark">
+            Evaluación Finalizada
+          </span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2">
+            Resultados de Cardiología Sumativa
+          </h2>
+          <p id="finalPerformanceMsg" class="text-slate-600 text-sm sm:text-base mt-2 max-w-xl mx-auto">
+            Completaste el recorrido clínico por los 7 escenarios de cardiopatías congénitas en pediatría.
+          </p>
+        </div>
+
+        <!-- Métricas Principales -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-100 text-center">
+            <span class="block text-xs font-bold uppercase text-brand-lilacDark mb-1">Puntaje Total</span>
+            <span id="finalScore" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">0</span>
+            <span class="block text-[11px] text-slate-500">de 700 pts</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+            <span class="block text-xs font-bold uppercase text-brand-greenDark mb-1">Aciertos</span>
+            <span id="finalCorrect" class="font-display font-extrabold text-2xl sm:text-3xl text-brand-greenDark">0/7</span>
+            <span id="finalAccuracy" class="block text-[11px] text-slate-500">0 % efectividad</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100 text-center">
+            <span class="block text-xs font-bold uppercase text-brand-blueDark mb-1">Tiempo Empleado</span>
+            <span id="finalTimeUsed" class="font-display font-extrabold text-2xl sm:text-3xl text-brand-blueDark">00:00</span>
+            <span class="block text-[11px] text-slate-500">de 20:00 min</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-center">
+            <span class="block text-xs font-bold uppercase text-brand-coralDark mb-1">Nivel Clínico</span>
+            <span id="finalRank" class="font-display font-extrabold text-base sm:text-lg text-brand-coralDark leading-tight block mt-1">Residente</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">Cardiología Pediátrica</span>
+          </div>
+        </div>
+
+        <!-- Desglose por Cada Caso -->
+        <div class="mb-8">
+          <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-check text-brand-blue"></i>
+            <span>Desglose por Segmento Clínico</span>
+          </h3>
+          <div id="finalBreakdownList" class="space-y-2.5">
+            <!-- Lista generada dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Acciones Finales -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-slate-200">
+          <p class="text-xs text-slate-500 text-center sm:text-left">
+            Recurso diseñado por <strong>Cardióloga en Jefa</strong> · Basado en guías SECPCC/AEP y protocolos de tamizaje neonatal.
+          </p>
+          <button onclick="resetActivity()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-brand-lilac via-brand-blue to-brand-green hover:opacity-95 text-white font-display font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Reiniciar Ruleta Diagnóstica</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="w-full py-4 px-4 text-center text-xs text-slate-500 border-t border-slate-200/70 bg-white/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>Cardiología Sumativa</strong> · Entrenamiento para Residentes de Cardiología (1.º y 2.º año)</span>
+      <span>Autoría: <strong class="text-slate-700">Cardióloga en Jefa</strong></span>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       LÓGICA DE LA APLICACIÓN (JAVASCRIPT)
+       ========================================== -->
+  <script>
+    /**
+     * BANCO DE 7 CASOS CLÍNICOS VALIDADOS (ETAPA 1)
+     * Paleta cromática: Lila, Azul, Verde, Coral y variantes armónicas.
+     */
+    const clinicalCases = [
+      {
+        id: 1,
+        shortTitle: "Tamizaje Neonatal",
+        fullTitle: "Tamizaje Neonatal y Cardiopatías Críticas",
+        color: "#8B5CF6", // Lila
+        question: "Recién nacido de término (39 SDG), peso adecuado, sin antecedentes prenatales de relevancia. A las 30 horas de vida, previo al alta conjunta, se realiza tamizaje cardiológico mediante oximetría de pulso. Se obtiene una saturación preductal (mano derecha) de 96 % y posductal (pie izquierdo) de 91 %. Al examen físico se encuentra eupneico, sin soplos audibles y con pulsos femorales presentes. Según los algoritmos internacionales de tamizaje neonatal, ¿cuál es la conducta inmediata más adecuada?",
+        options: [
+          { letter: "A", text: "Dar el alta hospitalaria con control ambulatorio en 7 días, ya que ambas saturaciones superan el 90 % y el paciente está asintomático." },
+          { letter: "B", text: "Realizar un ecocardiograma transtorácico urgente e iniciar infusión de prostaglandina E1 (PGE1) de forma profiláctica." },
+          { letter: "C", text: "Repetir la oximetría de pulso en 1 hora; si persiste una diferencia > 3 % o una saturación < 95 %, el tamizaje se considera positivo y requiere ecocardiograma." },
+          { letter: "D", text: "Realizar una prueba de hiperoxia con FiO2 al 100 % durante 10 minutos antes de decidir estudios de imagen." }
+        ],
+        correctLetter: "C",
+        rationaleCorrect: "✅ Conducta correcta (C): El tamizaje con oximetría de pulso después de las 24 horas de vida se considera negativo únicamente si la saturación es ≥ 95 % en mano derecha o pie y la diferencia entre ambos es ≤ 3 %. Ante valores entre 90 % y 94 % o una diferencia > 3 % (aquí existe un gradiente de 5 %), el resultado es dudoso y debe repetirse dos veces con intervalos de 1 hora antes de catalogarlo como positivo e indicar ecocardiograma urgente.",
+        rationaleIncorrect: "⚠️ Por qué descartar las demás: El alta (A) omite un gradiente pre-posductal patológico que puede ser el único signo temprano de coartación de aorta o arco aórtico interrumpido. Iniciar PGE1 (B) sin confirmar diagnóstico ante un primer registro intermedio expone innecesariamente al neonato a apnea e hipotensión. La prueba de hiperoxia (D) no forma parte del algoritmo de cribado en neonatos aparentemente sanos.",
+        reference: "Peña-Juárez RA, et al. Cardiopatías congénitas en el primer año de vida. Acta Pediatr Mex. 2021;42(3):129-135 (Cuadro 3: Tamiz cardiológico)."
+      },
+      {
+        id: 2,
+        shortTitle: "Urgencia Ductal",
+        fullTitle: "Urgencia Ductodependiente (Circulación Sistémica)",
+        color: "#F43F5E", // Coral
+        question: "Neonato de 6 días de vida que ingresa a urgencias por rechazo al alimento, letargia y palidez terrosa de 8 horas de evolución. Examen físico: FC 185 lpm, FR 68 rpm, TA en brazo derecho 78/45 mmHg, TA en pierna derecha 42/25 mmHg, relleno capilar de 5 segundos, pulsos femorales ausentes y ritmo de galope con hepatomegalia a 4 cm bajo el reborde costal. Gasometría: pH 7.16, HCO3- 12 mEq/L, lactato 6.8 mmol/L. ¿Cuál es la sospecha diagnóstica principal y la medida farmacológica prioritaria que salva la vida del paciente?",
+        options: [
+          { letter: "A", text: "Miocarditis viral aguda; iniciar milrinona e inmunoglobulina intravenosa." },
+          { letter: "B", text: "Coartación de aorta crítica / Síndrome de corazón izquierdo hipoplásico; iniciar infusión continua de prostaglandina E1 (PGE1) a 0.05-0.1 µg/kg/min." },
+          { letter: "C", text: "Transposición de grandes arterias con septum íntegro; administrar indometacina intravenosa para equilibrar presiones." },
+          { letter: "D", text: "Estenosis pulmonar crítica; administrar bolo de adenosina y volumen con solución fisiológica a 40 ml/kg." }
+        ],
+        correctLetter: "B",
+        rationaleCorrect: "✅ Conducta correcta (B): El debut súbito en la primera o segunda semana de vida con shock cardiogénico, acidosis metabólica grave, diferencial de pulsos/presión arterial entre miembros superiores e inferiores y hepatomegalia es la presentación clásica del cierre del conducto arterioso en cardiopatías con flujo sistémico ductodependiente (coartación aórtica crítica, interrupción del arco aórtico o hipoplasia de cavidades izquierdas). La infusión inmediata de PGE1 restablece la permeabilidad ductal y la perfusión sistémica.",
+        rationaleIncorrect: "⚠️ Por qué descartar las demás: La miocarditis (A) no explica la ausencia selectiva de pulsos femorales ni el gradiente tensional superior-inferior. La indometacina (C) cierra el ductus, lo que sería fatal. La expansión agresiva de volumen a 40 ml/kg (D) empeora la falla ventricular izquierda y el edema pulmonar en el shock obstructivo izquierdo.",
+        reference: "Peña-Juárez RA, et al. Acta Pediatr Mex. 2021;42(3):129-135 (Urgencia cardiovascular); Manual SECPCC/AEP, Cap. 16 (Coartación de aorta)."
+      },
+      {
+        id: 3,
+        shortTitle: "Crisis Hipoxémica",
+        fullTitle: "Crisis Hipoxémica en Cardiopatía Cianógena",
+        color: "#2563EB", // Azul
+        question: "Lactante de 7 meses con diagnóstico de Tetralogía de Fallot sin corrección quirúrgica previa. Tras un episodio de llanto intenso durante una extracción sanguínea, presenta cianosis marcada generalizada, taquipnea profunda (respiración de Kussmaul), irritabilidad progresiva y desaparición brusca del soplo sistólico eyectivo en foco pulmonar previamente auscultado. ¿Cuál de las siguientes intervenciones forma parte del manejo agudo de elección para revertir este cuadro?",
+        options: [
+          { letter: "A", text: "Colocar al lactante en posición genupectoral (rodillas al pecho), administrar oxígeno, morfina IV/SC y considerar fenilefrina o propranolol IV." },
+          { letter: "B", text: "Administrar furosemida IV a 2 mg/kg y nitroprusiato de sodio para reducir la poscarga ventricular derecha." },
+          { letter: "C", text: "Iniciar infusión de dopamina a 15 µg/kg/min para aumentar el inotropismo del tracto de salida del ventrículo derecho." },
+          { letter: "D", text: "Realizar cardioversión eléctrica sincronizada inmediata a 1 J/kg." }
+        ],
+        correctLetter: "A",
+        rationaleCorrect: "✅ Conducta correcta (A): Se trata de una crisis hipoxémica (espasmo infundibular del tracto de salida del VD) que provoca un cortocircuito masivo de derecha a izquierda a través de la CIV y desaparición del flujo pulmonar (de ahí la abolición del soplo). La posición genupectoral aumenta las resistencias vasculares sistémicas (RVS) reduciendo el shunt D-I; la morfina calma la agitación y reduce el espasmo infundibular; la fenilefrina eleva aún más las RVS y los betabloqueantes (propranolol/esmolol) relajan el infundíbulo y reducen la frecuencia cardíaca.",
+        rationaleIncorrect: "⚠️ Por qué descartar las demás: Los vasodilatadores como el nitroprusiato (B) disminuyen las RVS y agravan el cortocircuito derecha-izquierda. Los agentes beta-agonistas como la dopamina (C) empeoran el espasmo infundibular dinámico. No existe una taquiarritmia que justifique cardioversión (D).",
+        reference: "Manual SECPCC/AEP: Cardiología Pediátrica para Residentes de Pediatría, Cap. 18 (Tetralogía de Fallot: Crisis hipoxémicas)."
+      },
+      {
+        id: 4,
+        shortTitle: "Cortocircuito I-D",
+        fullTitle: "Cortocircuitos Izquierda-Derecha e Insuficiencia Cardíaca",
+        color: "#10B981", // Verde
+        question: "Lactante de 2 meses de edad que consulta por escasa ganancia ponderal, diaforesis profusa durante las tomas y taquipnea persistente (FR 64 rpm). Al examen físico se palpa frémito sistólico en mesocardio y se ausculta un soplo holosistólico grado IV/VI en borde esternal izquierdo bajo (3.º-4.º EII) con refuerzo del segundo ruido pulmonar. La radiografía de tórax muestra cardiomegalia a expensas de cavidades izquierdas e hiperflujo pulmonar. ¿Por qué los síntomas de insuficiencia cardíaca suelen manifestarse a partir de las 4 a 8 semanas de vida en esta patología?",
+        options: [
+          { letter: "A", text: "Porque el cierre fisiológico del foramen oval ocurre recién a los 2 meses de edad." },
+          { letter: "B", text: "Debido al descenso fisiológico progresivo de las resistencias vasculares pulmonares (RVP) tras el nacimiento, lo que incrementa el cortocircuito izquierda-derecha y la sobrecarga de volumen." },
+          { letter: "C", text: "Porque el defecto del tabique interventricular crece proporcionalmente al crecimiento somático del lactante." },
+          { letter: "D", text: "Por el agotamiento de los depósitos fetales de carnitina miocárdica al segundo mes de vida." }
+        ],
+        correctLetter: "B",
+        rationaleCorrect: "✅ Conducta correcta (B): En una Comunicación Interventricular (CIV) amplia, la magnitud del cortocircuito izquierda-derecha depende de la relación entre las resistencias vasculares pulmonares y sistémicas. Al nacer, las RVP son elevadas, limitando el paso de sangre hacia el pulmón. Entre las 4 y 8 semanas, las RVP caen drásticamente, disparando el hiperaflujo pulmonar (Qp/Qs > 2:1), la sobrecarga de aurícula y ventrículo izquierdos y el cuadro clínico de insuficiencia cardíaca congestiva.",
+        rationaleIncorrect: "⚠️ Por qué descartar las demás: El foramen oval se cierra funcionalmente en las primeras horas o días de vida (A). Las CIV musculares o perimembranosas tienden a reducirse de tamaño o cerrarse espontáneamente con el tiempo, no a agrandarse (C). La opción D es fisiopatológicamente falsa.",
+        reference: "Manual SECPCC/AEP, Cap. 11 (Comunicación interventricular) y Cap. 7 (Insuficiencia cardíaca en pediatría)."
+      },
+      {
+        id: 5,
+        shortTitle: "Fisiología D-TGA",
+        fullTitle: "Fisiología de Transposición de Grandes Arterias (TGA)",
+        color: "#6366F1", // Índigo-Lila
+        question: "Recién nacido de 3 horas de vida que presenta cianosis intensa (saturación de O2 del 62 % en las cuatro extremidades) que no mejora tras la administración de oxígeno al 100 %. No presenta dificultad respiratoria significativa ('cianosis confortable'). La radiografía de tórax muestra un pedículo vascular estrecho con silueta cardíaca en 'huevo acostado' y plétora pulmonar leve. El ecocardiograma confirma una D-Transposición de Grandes Arterias (D-TGA) con tabique interventricular íntegro y un foramen oval restrictivo de 2 mm. Además de iniciar PGE1, ¿qué procedimiento urgente requiere este paciente para asegurar su supervivencia inmediata?",
+        options: [
+          { letter: "A", text: "Valvuloplastia aórtica percutánea con balón." },
+          { letter: "B", text: "Atrioseptostomía percutánea con balón (procedimiento de Rashkind)." },
+          { letter: "C", text: "Cerclaje (banding) de la arteria pulmonar." },
+          { letter: "D", text: "Colocación de una fístula sistémico-pulmonar de Blalock-Taussig modificada." }
+        ],
+        correctLetter: "B",
+        rationaleCorrect: "✅ Conducta correcta (B): En la D-TGA existen dos circulaciones en paralelo; la supervivencia depende de la mezcla de sangre entre ambas. Cuando el septum ventricular está íntegro y el foramen oval es restrictivo, la sola apertura del ductus con PGE1 aumenta el retorno venoso pulmonar hacia la aurícula izquierda, elevando su presión sin permitir una mezcla efectiva hacia la aurícula derecha. La atrioseptostomía de Rashkind crea una comunicación interauricular amplia que permite la mezcla bidireccional y estabiliza la oxigenación hasta la cirugía de switch arterial (Jatene).",
+        rationaleIncorrect: "⚠️ Por qué descartar las demás: La valvuloplastia aórtica (A) está indicada en la estenosis aórtica crítica. El banding pulmonar (C) busca restringir el flujo pulmonar en hiperflujos no corregibles de inmediato. La fístula de Blalock-Taussig (D) se emplea en cardiopatías con hipoflujo pulmonar severo (ej. atresia pulmonar), no en D-TGA simple.",
+        reference: "Manual SECPCC/AEP, Cap. 19 (Transposición de grandes arterias); Peña-Juárez RA, et al. Acta Pediatr Mex. 2021;42(3):129-135."
+      },
+      {
+        id: 6,
+        shortTitle: "ECG Pediátrico",
+        fullTitle: "Correlación Electrocardiográfica en Cardiopatías Congénitas",
+        color: "#0D9488", // Verde Azulado (Teal)
+        question: "Lactante de 4 meses con fenotipo compatible con Síndrome de Down (trisomía 21) derivado por soplo sistólico y pobre progreso ponderal. En el electrocardiograma de 12 derivaciones se observa ritmo sinusal, intervalo PR prolongado (bloqueo AV de primer grado) y un eje del complejo QRS desviado superiormente hacia la izquierda (ÂQRS = -60°, con patrón rS en II, III y aVF). ¿Cuál es el diagnóstico anatómico más probable asociado a este hallazgo electrocardiográfico característico?",
+        options: [
+          { letter: "A", text: "Comunicación interauricular tipo ostium secundum (CIA OS)." },
+          { letter: "B", text: "Canal auriculoventricular completo (defecto de los cojines endocárdicos)." },
+          { letter: "C", text: "Estenosis valvular pulmonar aislada." },
+          { letter: "D", text: "Drenaje venoso pulmonar anómalo total supracardíaco." }
+        ],
+        correctLetter: "B",
+        rationaleCorrect: "✅ Conducta correcta (B): El defecto septal auriculoventricular (canal AV completo) es la cardiopatía congénita más fuertemente asociada al síndrome de Down. Su huella electrocardiográfica clásica es la desviación extrema del eje del QRS hacia la izquierda y arriba (entre -30° y -120°, hemibloqueo anterior izquierdo) debido al desplazamiento posteroinferior del nodo AV y el haz de His, acompañado frecuentemente de prolongación del PR y crecimiento biventricular.",
+        rationaleIncorrect: "⚠️ Por qué descartar las demás: La CIA ostium secundum (A) y la estenosis pulmonar (C) suelen cursar con desviación del eje a la derecha y patrón rSR' en V1 o hipertrofia ventricular derecha. El DVPAT (D) también presenta hipertrofia ventricular derecha y eje derecho.",
+        reference: "Manual SECPCC/AEP, Cap. 12 (Defectos del septo auriculoventricular) y Cap. 4 (Electrocardiografía básica en pediatría)."
+      },
+      {
+        id: 7,
+        shortTitle: "Estenosis Aórtica",
+        fullTitle: "Obstrucción al Tracto de Salida Izquierdo (Estenosis Aórtica)",
+        color: "#E11D48", // Coral Intenso
+        question: "Escolar de 9 años asintomático en la vida diaria que es evaluado tras presentar un episodio de síncope mientras jugaba un partido de fútbol. Al examen físico se palpa frémito en hueco supraesternal y se ausculta un soplo sistólico eyectivo áspero grado IV/VI en 2.º espacio intercostal derecho irradiado a vasos del cuello, acompañado de un clic de eyección. El ecocardiograma muestra una válvula aórtica bicúspide con un gradiente sistólico pico de 82 mmHg y gradiente medio de 52 mmHg, con función sistólica del VI conservada. ¿Cuál es la conducta terapéutica indicada?",
+        options: [
+          { letter: "A", text: "Restricción de ejercicio competitivo y seguimiento ecocardiográfico anual hasta que alcance la talla adulta." },
+          { letter: "B", text: "Indicación de tratamiento intervencionista (valvuloplastia aórtica percutánea con balón) o quirúrgico, además de restricción deportiva inmediata." },
+          { letter: "C", text: "Inicio de enalapril y carvedilol para reducir el gradiente transvalvular mediante remodelado ventricular." },
+          { letter: "D", text: "Implantación de marcapasos bicameral profiláctico por alto riesgo de bloqueo AV completo durante el ejercicio." }
+        ],
+        correctLetter: "B",
+        rationaleCorrect: "✅ Conducta correcta (B): En la estenosis valvular aórtica pediátrica, la presencia de síntomas (síncope de esfuerzo o angina) o un gradiente medio > 40 mmHg (o pico > 70 mmHg) constituye una indicación absoluta de intervención (siendo la valvuloplastia percutánea con balón el tratamiento de primera línea en válvulas no calcificadas en niños y adolescentes) debido al elevado riesgo de muerte súbita. Además, debe indicarse restricción inmediata de actividad física intensa.",
+        rationaleIncorrect: "⚠️ Por qué descartar las demás: La conducta expectante (A) es inaceptable ante un paciente sintomático con estenosis severa. Los vasodilatadores como el enalapril (C) están contraindicados en la estenosis aórtica severa porque caen las RVS con gasto cardíaco fijo, precipitando hipotensión grave y síncope. El mecanismo del síncope es hemodinámico por bajo gasto/isquemia subendocárdica, no arrítmico primario por bloqueo AV (D).",
+        reference: "Manual SECPCC/AEP, Cap. 15 (Estenosis aórtica) y Cap. 22 (Síncope en pediatría)."
+      }
+    ];
+
+    // ==========================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // ==========================================
+    let state = {
+      completedIds: [],       // IDs de casos ya resueltos
+      results: [],            // Historial { id, title, correct, selectedLetter }
+      score: 0,
+      currentCase: null,
+      isSpinning: false,
+      currentAngle: 0,        // Ángulo actual de rotación en radianes
+      timeRemaining: 20 * 60, // 20 minutos en segundos
+      timerInterval: null,
+      soundEnabled: true,
+      audioCtx: null
+    };
+
+    // ==========================================
+    // SINTETIZADOR DE SONIDOS (WEB AUDIO API)
+    // ==========================================
+    function initAudio() {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          state.audioCtx = new AudioContext();
+        }
+      }
+    }
+
+    function playTone(freq, type, duration, vol = 0.12) {
+      if (!state.soundEnabled) return;
+      initAudio();
+      if (!state.audioCtx) return;
+
+      try {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, state.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + duration);
+      } catch (e) {
+        // Ignorar restricciones de autoplay si ocurrieran
+      }
+    }
+
+    function playTickSound() {
+      playTone(580, 'triangle', 0.04, 0.08);
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 'sine', 0.15, 0.14); // C5
+      setTimeout(() => playTone(659.25, 'sine', 0.15, 0.14), 100); // E5
+      setTimeout(() => playTone(783.99, 'sine', 0.28, 0.16), 200); // G5
+    }
+
+    function playErrorSound() {
+      playTone(310, 'sawtooth', 0.18, 0.1);
+      setTimeout(() => playTone(240, 'sawtooth', 0.28, 0.1), 140);
+    }
+
+    function toggleAudio() {
+      state.soundEnabled = !state.soundEnabled;
+      const icon = document.getElementById('soundIcon');
+      icon.className = state.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-rose-500';
+    }
+
+    // ==========================================
+    // CONTROL DE NAVEGACIÓN Y TEMPORIZADOR
+    // ==========================================
+    function startActivity() {
+      initAudio();
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('hudControls').classList.remove('hidden');
+
+      renderSegmentsTracker();
+      resizeAndDrawWheel();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      updateTimerDisplay();
+
+      state.timerInterval = setInterval(() => {
+        if (state.timeRemaining > 0) {
+          state.timeRemaining--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(state.timerInterval);
+          finishActivity(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(state.timeRemaining / 60);
+      const secs = state.timeRemaining % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const timerEl = document.getElementById('timerDisplay');
+      timerEl.textContent = formatted;
+
+      // Alerta visual en los últimos 2 minutos
+      if (state.timeRemaining <= 120) {
+        timerEl.parentElement.classList.remove('bg-blue-50', 'border-blue-200', 'text-brand-blueDark');
+        timerEl.parentElement.classList.add('bg-rose-50', 'border-rose-300', 'text-brand-coralDark', 'animate-pulse');
+      }
+    }
+
+    // ==========================================
+    // RENDERIZADO DEL TRACKER DE 7 SEGMENTOS
+    // ==========================================
+    function renderSegmentsTracker() {
+      const container = document.getElementById('segmentsTracker');
+      container.innerHTML = '';
+
+      clinicalCases.forEach((item) => {
+        const resultObj = state.results.find(r => r.id === item.id);
+        const pill = document.createElement('div');
+        pill.title = `${item.id}. ${item.fullTitle}`;
+
+        let classes = "h-8 rounded-lg flex items-center justify-center text-xs font-bold transition border ";
+        if (!resultObj) {
+          classes += "bg-slate-100 text-slate-500 border-slate-200";
+          pill.textContent = item.id;
+        } else if (resultObj.correct) {
+          classes += "bg-emerald-500 text-white border-emerald-600 shadow-sm";
+          pill.innerHTML = `<i class="fa-solid fa-check"></i>`;
+        } else {
+          classes += "bg-rose-500 text-white border-rose-600 shadow-sm";
+          pill.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+        }
+
+        pill.className = classes;
+        container.appendChild(pill);
+      });
+
+      const remaining = clinicalCases.length - state.completedIds.length;
+      document.getElementById('remainingLabel').textContent =
+        remaining === 1 ? '1 escenario disponible' : `${remaining} escenarios disponibles`;
+      document.getElementById('completedCount').textContent = state.completedIds.length;
+      document.getElementById('scoreDisplay').textContent = state.score;
+    }
+
+    // ==========================================
+    // DIBUJO RESPONSIVO DE LA RULETA EN CANVAS
+    // ==========================================
+    function resizeAndDrawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const size = parent.clientWidth;
+      if (size === 0) return;
+
+      // Soporte Retina / High DPI
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      drawWheel(ctx, size);
+    }
+
+    function drawWheel(ctx, size) {
+      const center = size / 2;
+      const radius = center - 6;
+      const numSegments = clinicalCases.length;
+      const arc = (2 * Math.PI) / numSegments;
+
+      ctx.clearRect(0, 0, size, size);
+
+      clinicalCases.forEach((segment, i) => {
+        const startAngle = state.currentAngle + i * arc;
+        const endAngle = startAngle + arc;
+        const isCompleted = state.completedIds.includes(segment.id);
+
+        // Dibujar gajo
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, startAngle, endAngle);
+        ctx.closePath();
+
+        // Si ya fue resuelto, atenuar el color para diferenciarlo visualmente
+        ctx.fillStyle = isCompleted ? '#CBD5E1' : segment.color;
+        ctx.fill();
+
+        // Borde blanco divisorio entre gajos
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        // Texto dentro del gajo
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isCompleted ? '#64748B' : '#FFFFFF';
+
+        // Número de caso
+        const fontSizeTitle = size < 300 ? 11 : 12.5;
+        ctx.font = `700 ${fontSizeTitle}px "Plus Jakarta Sans", sans-serif`;
+        const labelText = isCompleted ? `✓ ${segment.shortTitle}` : `${segment.id}. ${segment.shortTitle}`;
+        ctx.fillText(labelText, radius - 18, 4);
+
+        ctx.restore();
+      });
+
+      // Aro interior decorativo alrededor del botón central
+      ctx.beginPath();
+      ctx.arc(center, center, size * 0.16, 0, 2 * Math.PI);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.fill();
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('gameScreen').classList.contains('hidden')) {
+        resizeAndDrawWheel();
+      }
+    });
+
+    // ==========================================
+    // ANIMACIÓN DE GIRO DE LA RULETA
+    // ==========================================
+    function spinWheel() {
+      if (state.isSpinning) return;
+
+      const availableCases = clinicalCases.filter(c => !state.completedIds.includes(c.id));
+      if (availableCases.length === 0) {
+        finishActivity(false);
+        return;
+      }
+
+      initAudio();
+      state.isSpinning = true;
+
+      // Deshabilitar botones durante el giro
+      const spinBtn = document.getElementById('spinBtn');
+      const secSpinBtn = document.getElementById('secondarySpinBtn');
+      spinBtn.disabled = true;
+      if (secSpinBtn) secSpinBtn.disabled = true;
+
+      document.getElementById('wheelStatusText').innerHTML =
+        `<span class="text-brand-lilacDark font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Seleccionando caso clínico...</span>`;
+
+      // Elegir aleatoriamente uno de los casos aún no completados
+      const chosenCase = availableCases[Math.floor(Math.random() * availableCases.length)];
+      const chosenIndex = clinicalCases.findIndex(c => c.id === chosenCase.id);
+
+      const numSegments = clinicalCases.length;
+      const arc = (2 * Math.PI) / numSegments;
+
+      // El puntero superior está ubicado a -PI/2 (12 en punto en coordenadas de canvas)
+      // Necesitamos que el centro del gajo `chosenIndex` quede alineado en -PI/2
+      const pointerAngle = -Math.PI / 2;
+      const targetSegmentCenter = chosenIndex * arc + arc / 2;
+
+      // Añadir entre 5 y 7 vueltas completas para efecto dramático
+      const extraSpins = (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+      // Pequeña variación natural dentro del gajo sin tocar los bordes
+      const jitter = (Math.random() - 0.5) * (arc * 0.45);
+
+      const finalTargetAngle = pointerAngle - targetSegmentCenter + jitter;
+      // Normalizar para que siempre avance hacia adelante
+      let deltaAngle = (finalTargetAngle - (state.currentAngle % (2 * Math.PI)));
+      if (deltaAngle < 0) deltaAngle += 2 * Math.PI;
+      deltaAngle += extraSpins;
+
+      const startAngle = state.currentAngle;
+      const duration = 3600; // 3.6 segundos
+      const startTime = performance.now();
+      let lastTickIndex = -1;
+
+      function animateSpin(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Curva de desaceleración suave (easeOutQuart)
+        const ease = 1 - Math.pow(1 - progress, 4);
+        state.currentAngle = startAngle + deltaAngle * ease;
+
+        // Sonido tipo "clic" cada vez que el puntero cruza un segmento
+        const normalized = (((-Math.PI / 2 - state.currentAngle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const currentTickIndex = Math.floor(normalized / arc);
+        if (currentTickIndex !== lastTickIndex) {
+          playTickSound();
+          lastTickIndex = currentTickIndex;
+        }
+
+        resizeAndDrawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          state.isSpinning = false;
+          state.currentCase = chosenCase;
+          document.getElementById('wheelStatusText').innerHTML =
+            `Caso seleccionado: <strong class="text-slate-900">${chosenCase.shortTitle}</strong>`;
+          displayCase(chosenCase);
+        }
+      }
+
+      requestAnimationFrame(animateSpin);
+    }
+
+    // ==========================================
+    // MOSTRAR CASO CLÍNICO Y MANEJAR RESPUESTA
+    // ==========================================
+    function displayCase(caseData) {
+      document.getElementById('waitingCard').classList.add('hidden');
+      const caseCard = document.getElementById('caseCard');
+      caseCard.classList.remove('hidden');
+      document.getElementById('feedbackPanel').classList.add('hidden');
+
+      // Configurar encabezados
+      const badge = document.getElementById('caseBadgeNumber');
+      badge.textContent = caseData.id;
+      badge.style.backgroundColor = caseData.color;
+
+      document.getElementById('caseCategoryTitle').textContent = caseData.fullTitle;
+      document.getElementById('caseStepNumber').textContent = state.completedIds.length + 1;
+      document.getElementById('caseQuestionText').textContent = caseData.question;
+
+      // Renderizar opciones
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      caseData.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.letter = opt.letter;
+        btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-blue hover:bg-blue-50/40 transition flex items-start gap-3.5 cursor-pointer group";
+        btn.onclick = () => handleAnswer(opt.letter);
+
+        btn.innerHTML = `
+          <span class="option-letter w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-brand-blue group-hover:text-white text-slate-700 font-display font-bold text-sm flex items-center justify-center shrink-0 transition">
+            ${opt.letter}
+          </span>
+          <span class="text-sm sm:text-base text-slate-700 font-medium leading-snug pt-0.5">
+            ${opt.text}
+          </span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Scroll suave en dispositivos móviles hacia la tarjeta del caso
+      if (window.innerWidth < 1024) {
+        caseCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function handleAnswer(selectedLetter) {
+      const caseData = state.currentCase;
+      if (!caseData) return;
+
+      // Evitar doble clic si ya fue respondido
+      if (state.completedIds.includes(caseData.id)) return;
+
+      const isCorrect = selectedLetter === caseData.correctLetter;
+
+      // Registrar estado
+      state.completedIds.push(caseData.id);
+      if (isCorrect) {
+        state.score += 100;
+        playSuccessSound();
+      } else {
+        playErrorSound();
+      }
+
+      state.results.push({
+        id: caseData.id,
+        title: caseData.fullTitle,
+        correct: isCorrect,
+        selectedLetter: selectedLetter,
+        correctLetter: caseData.correctLetter
+      });
+
+      // Actualizar marcador y ruleta
+      renderSegmentsTracker();
+      resizeAndDrawWheel();
+
+      // Estilizar botones de opciones
+      const optionBtns = document.querySelectorAll('.option-btn');
+      optionBtns.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-brand-blue', 'hover:bg-blue-50/40', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        const letter = btn.dataset.letter;
+        const badge = btn.querySelector('.option-letter');
+
+        if (letter === caseData.correctLetter) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50/80');
+          badge.className = "option-letter w-8 h-8 rounded-xl bg-emerald-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0";
+        } else if (letter === selectedLetter && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-50/80');
+          badge.className = "option-letter w-8 h-8 rounded-xl bg-rose-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0";
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      // Mostrar panel de retroalimentación
+      const feedbackPanel = document.getElementById('feedbackPanel');
+      const feedbackIconBox = document.getElementById('feedbackIconBox');
+      const feedbackIcon = document.getElementById('feedbackIcon');
+      const feedbackHeading = document.getElementById('feedbackHeading');
+      const feedbackSubheading = document.getElementById('feedbackSubheading');
+
+      feedbackPanel.classList.remove('hidden', 'bg-emerald-50/90', 'border-emerald-300', 'bg-rose-50/90', 'border-rose-300');
+
+      if (isCorrect) {
+        feedbackPanel.classList.add('bg-emerald-50/90', 'border-emerald-300');
+        feedbackIconBox.className = "w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shrink-0 text-white text-lg shadow-sm";
+        feedbackIcon.className = "fa-solid fa-check";
+        feedbackHeading.textContent = "¡Decisión Clínica Acertada!";
+        feedbackHeading.className = "font-display font-extrabold text-base sm:text-lg text-emerald-900";
+        feedbackSubheading.textContent = "+100 puntos · Excelente razonamiento cardiológico";
+        feedbackSubheading.className = "text-xs font-semibold text-emerald-700";
+      } else {
+        feedbackPanel.classList.add('bg-rose-50/90', 'border-rose-300');
+        feedbackIconBox.className = "w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center shrink-0 text-white text-lg shadow-sm";
+        feedbackIcon.className = "fa-solid fa-triangle-exclamation";
+        feedbackHeading.textContent = `Revisión Clínica Necesaria (Elegiste ${selectedLetter}, Correcta: ${caseData.correctLetter})`;
+        feedbackHeading.className = "font-display font-extrabold text-base sm:text-lg text-rose-900";
+        feedbackSubheading.textContent = "Analizá la fisiopatología y los criterios de manejo prioritario";
+        feedbackSubheading.className = "text-xs font-semibold text-rose-700";
+      }
+
+      document.getElementById('feedbackCorrectRationale').textContent = caseData.rationaleCorrect;
+      document.getElementById('feedbackDistractorsRationale').textContent = caseData.rationaleIncorrect;
+      document.getElementById('feedbackReference').textContent = `Fuente: ${caseData.reference}`;
+
+      // Configurar texto del botón siguiente
+      const nextBtnText = document.getElementById('nextActionBtnText');
+      if (state.completedIds.length >= clinicalCases.length) {
+        nextBtnText.textContent = "Ver Resultados Finales";
+      } else {
+        nextBtnText.textContent = "Volver a Girar la Ruleta";
+      }
+
+      feedbackPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function prepareNextTurn() {
+      if (state.completedIds.length >= clinicalCases.length) {
+        finishActivity(false);
+        return;
+      }
+
+      state.currentCase = null;
+      document.getElementById('caseCard').classList.add('hidden');
+      document.getElementById('waitingCard').classList.remove('hidden');
+
+      const spinBtn = document.getElementById('spinBtn');
+      const secSpinBtn = document.getElementById('secondarySpinBtn');
+      spinBtn.disabled = false;
+      if (secSpinBtn) secSpinBtn.disabled = false;
+
+      document.getElementById('wheelStatusText').innerHTML =
+        `Presioná <strong>GIRAR</strong> para seleccionar uno de los <strong>${clinicalCases.length - state.completedIds.length}</strong> escenarios restantes.`;
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('wheelCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // ==========================================
+    // FINALIZACIÓN Y REPORTE DE DESEMPEÑO
+    // ==========================================
+    function finishActivity(byTimeout) {
+      clearInterval(state.timerInterval);
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('summaryScreen').classList.remove('hidden');
+
+      const totalCases = clinicalCases.length;
+      const correctCount = state.results.filter(r => r.correct).length;
+      const accuracy = Math.round((correctCount / totalCases) * 100);
+
+      // Calcular tiempo empleado
+      const elapsedSeconds = (20 * 60) - state.timeRemaining;
+      const mins = Math.floor(elapsedSeconds / 60);
+      const secs = elapsedSeconds % 60;
+      const timeUsedStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      document.getElementById('finalScore').textContent = state.score;
+      document.getElementById('finalCorrect').textContent = `${correctCount}/${totalCases}`;
+      document.getElementById('finalAccuracy').textContent = `${accuracy} % efectividad`;
+      document.getElementById('finalTimeUsed').textContent = timeUsedStr;
+
+      // Clasificación diagnóstica según rendimiento
+      let rank = "Residente en Formación";
+      let msg = "Completaste los escenarios. Te sugerimos repasar los algoritmos de urgencia ductal y tamizaje neonatal.";
+      if (accuracy >= 85) {
+        rank = "Excelencia Clínica";
+        msg = "¡Desempeño sobresaliente! Demostraste dominio sólido en la estabilización y toma de decisiones críticas en cardiopatías congénitas.";
+      } else if (accuracy >= 60) {
+        rank = "Buen Criterio Clínico";
+        msg = "Buen manejo general de los escenarios pediátricos. Revisá las retroalimentaciones de los casos fallados para afianzar detalles terapéuticos.";
+      }
+
+      if (byTimeout) {
+        msg = "Se agotó el tiempo estimado de 20 minutos. " + msg;
+      }
+
+      document.getElementById('finalRank').textContent = rank;
+      document.getElementById('finalPerformanceMsg').textContent = msg;
+
+      // Desglose detallado de los 7 casos
+      const breakdownList = document.getElementById('finalBreakdownList');
+      breakdownList.innerHTML = '';
+
+      clinicalCases.forEach((c) => {
+        const res = state.results.find(r => r.id === c.id);
+        const row = document.createElement('div');
+
+        if (!res) {
+          row.className = "p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3";
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-300 text-white font-bold text-xs flex items-center justify-center">${c.id}</span>
+              <span class="text-sm font-semibold text-slate-600">${c.fullTitle}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">No respondido</span>
+          `;
+        } else if (res.correct) {
+          row.className = "p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3";
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-check"></i></span>
+              <span class="text-sm font-semibold text-slate-800">${c.fullTitle}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">Correcto (${res.selectedLetter})</span>
+          `;
+        } else {
+          row.className = "p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 flex items-center justify-between gap-3";
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-rose-500 text-white font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></span>
+              <span class="text-sm font-semibold text-slate-800">${c.fullTitle}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 shrink-0">Elegiste ${res.selectedLetter} · Era ${res.correctLetter}</span>
+          `;
+        }
+
+        breakdownList.appendChild(row);
+      });
+    }
+
+    function resetActivity() {
+      clearInterval(state.timerInterval);
+      state = {
+        completedIds: [],
+        results: [],
+        score: 0,
+        currentCase: null,
+        isSpinning: false,
+        currentAngle: 0,
+        timeRemaining: 20 * 60,
+        timerInterval: null,
+        soundEnabled: state.soundEnabled,
+        audioCtx: state.audioCtx
+      };
+
+      // Restaurar estilos del cronómetro
+      const timerContainer = document.getElementById('timerDisplay').parentElement;
+      timerContainer.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-brand-blueDark font-semibold text-sm";
+
+      document.getElementById('summaryScreen').classList.add('hidden');
+      document.getElementById('caseCard').classList.add('hidden');
+      document.getElementById('waitingCard').classList.remove('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+
+      const spinBtn = document.getElementById('spinBtn');
+      const secSpinBtn = document.getElementById('secondarySpinBtn');
+      spinBtn.disabled = false;
+      if (secSpinBtn) secSpinBtn.disabled = false;
+
+      renderSegmentsTracker();
+      resizeAndDrawWheel();
+      startTimer();
+    }
+  </script>
+</body>
+</html>
